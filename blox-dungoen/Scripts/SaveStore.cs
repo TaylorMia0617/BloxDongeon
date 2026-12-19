@@ -25,7 +25,7 @@ public sealed class SaveStore(string directory)
         var m = JsonSerializer.Deserialize<MetaProgress>(json) ?? throw new JsonException("存档内容为空");
         if (m.Version != 1) throw new JsonException("不支持的存档版本");
         m.Points = Math.Clamp(m.Points, 0, 100000000); m.Runs = Math.Max(0, m.Runs); m.Wins = Math.Max(0, m.Wins);
-        m.Blueprints = (m.Blueprints ?? []).Where(Definitions.ModuleKinds.Contains).Concat(["armor", "gun"]).Distinct().ToList();
+        m.Blueprints = (m.Blueprints ?? []).Where(Definitions.ModuleKinds.Contains).Distinct().ToList();
         m.Tech ??= []; m.Passives ??= [];
         foreach (var (k, d) in Definitions.Techs) m.Tech[k] = Math.Clamp(m.Tech.GetValueOrDefault(k), 0, d.Max);
         foreach (string k in Definitions.Passives.Keys) m.Passives[k] = Math.Clamp(m.Passives.GetValueOrDefault(k), 0, 3);

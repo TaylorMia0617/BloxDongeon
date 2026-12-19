@@ -1,0 +1,2 @@
+﻿GlowSansSC-Regular.otf  <- @fontpkg/glow-sans-sc 0.93.2 (welai/glow-sans)
+SmileySans-Oblique.ttf <- @fontpkg/smiley-sans 2.0.4 (atelier-anchor/smiley-sans, OFL-1.1)

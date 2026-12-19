@@ -11,9 +11,9 @@ config_version=5
 [application]
 
 config/name="BloxDungoen"
+config/description="方块堡垒 · Windows 原生客户端"
 run/main_scene="res://Scenes/Main.tscn"
 config/features=PackedStringArray("4.7", "C#", "GL Compatibility")
-config/description="方块堡垒 · Windows 原生客户端"
 config/icon="res://icon.svg"
 
 [display]
@@ -22,14 +22,18 @@ window/size/viewport_width=1440
 window/size/viewport_height=900
 window/size/window_width_override=1440
 window/size/window_height_override=900
-window/size/min_width=1120
-window/size/min_height=720
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+window/size/min_width=1120
+window/size/min_height=720
 
 [dotnet]
 
 project/assembly_name="BloxDungoen"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/AssetForge/plugin.cfg")
 
 [physics]
 
@@ -39,5 +43,4 @@ project/assembly_name="BloxDungoen"
 
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
-textures/default_filters/use_nearest_mipmap_filter=false
 environment/defaults/default_clear_color=Color(0.055, 0.08, 0.063, 1)

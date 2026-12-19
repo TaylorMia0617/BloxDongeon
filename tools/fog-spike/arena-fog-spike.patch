@@ -1,0 +1,85 @@
+﻿git : warning: in the working copy of 'D:\BloxDongeon\blox-dungoen\Scripts\ArenaView.cs', LF will be replaced by CRLF t
+he next time Git touches it
+所在位置 行:5 字符: 1
++ git diff --no-index --src-prefix=a/ --dst-prefix=b/ -- $orig $tmp 2>& ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (warning: in the... Git touches it:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+warning: in the working copy of 'C:\Users\user\AppData\Local\Temp\blox-fog\blox-dungoen\Scripts\ArenaView.cs', LF will 
+be replaced by CRLF the next time Git touches it
+diff --git "a/D:\\BloxDongeon\\blox-dungoen\\Scripts\\ArenaView.cs" "b/C:\\Users\\user\\AppData\\Local\\Temp\\blox-fog\\blox-dungoen\\Scripts\\ArenaView.cs"
+index 0f154c4..8a448d3 100644
+--- "a/D:\\BloxDongeon\\blox-dungoen\\Scripts\\ArenaView.cs"
++++ "b/C:\\Users\\user\\AppData\\Local\\Temp\\blox-fog\\blox-dungoen\\Scripts\\ArenaView.cs"
+@@ -25,12 +25,36 @@ public partial class ArenaView : Control
+         _art[path] = texture;
+         return texture;
+     }
+-    public float ScaleFactor => MathF.Min(Size.X / 1500, Size.Y / 1000);
+-    public Vector2 Offset => (Size - Definitions.World * ScaleFactor) / 2;
++    // ---- SPIKE (fog / camera prototype) ----
++    public bool Fog;
++    public float FogRadius = 420;
++    public float Zoom = 1;
++    private float _shake;
++    public float ScaleFactor => MathF.Min(Size.X / 1500, Size.Y / 1000) * Zoom;
++    public Vector2 Offset
++    {
++        get
++        {
++            float s = ScaleFactor;
++            if (Zoom <= 1.0001f) return (Size - Definitions.World * s) / 2;
++            var center = Game == null ? Definitions.World / 2 : Game.Position + (Game.Aim - Game.Position) * .18f;
++            var o = Size / 2 - center * s;
++            float w = Definitions.World.X * s, h = Definitions.World.Y * s;
++            o.X = w >= Size.X ? Math.Clamp(o.X, Size.X - w, 0) : (Size.X - w) / 2;
++            o.Y = h >= Size.Y ? Math.Clamp(o.Y, Size.Y - h, 0) : (Size.Y - h) / 2;
++            return o;
++        }
++    }
+     public Vector2 WorldMouse => (GetLocalMousePosition() - Offset) / ScaleFactor;
+     public override void _Ready()
+     {
+         MouseFilter = MouseFilterEnum.Stop; FocusMode = FocusModeEnum.All; ClipContents = true; CustomMinimumSize = new(600, 390);
++        foreach (string a in OS.GetCmdlineUserArgs())
++        {
++            if (a == "--fog") Fog = true;
++            else if (a.StartsWith("--zoom=") && float.TryParse(a[7..], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float z)) Zoom = MathF.Max(1, z);
++            else if (a.StartsWith("--fogradius=") && float.TryParse(a[12..], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float r)) FogRadius = MathF.Max(80, r);
++        }
+     }
+     public override void _Process(double delta) { if (Game.Panel == "") _time += (float)delta; QueueRedraw(); }
+     public override void _GuiInput(InputEvent e)
+@@ -71,9 +95,31 @@ public partial class ArenaView : Control
+         {
+             var p = Game.Aim; Ring(p, 10, "c4e9ab"); Line(p + Vector2.Left * 17, p + Vector2.Left * 7, "c4e9ab"); Line(p + Vector2.Right * 7, p + Vector2.Right * 17, "c4e9ab"); Line(p + Vector2.Up * 17, p + Vector2.Up * 7, "c4e9ab"); Line(p + Vector2.Down * 7, p + Vector2.Down * 17, "c4e9ab");
+         }
++        if (Fog && Game.InRun) FogMask();
+         DrawSetTransform(Vector2.Zero);
+         DrawRect(new(Vector2.Zero, Size), C("526046"), false, 1);
+     }
++    /// <summary>SPIKE：以玩家为中心挖洞的径向迷雾。世界坐标绘制，4 层带宽做软边。</summary>
++    private void FogMask()
++    {
++        Vector2 center = Game.Position;
++        float r = FogRadius;
++        const int seg = 72;
++        float[] inner = [r, r * 1.15f, r * 1.35f, r * 1.6f];
++        float[] outer = [r * 1.15f, r * 1.35f, r * 1.6f, 4000f];
++        float[] alpha = [.42f, .66f, .85f, .96f];
++        for (int band = 0; band < inner.Length; band++)
++        {
++            Color ink = C("050806", alpha[band]);
++            for (int i = 0; i < seg; i++)
++            {
++                float a0 = i / (float)seg * MathF.Tau, a1 = (i + 1) / (float)seg * MathF.Tau;
++                var d0 = new Vector2(MathF.Cos(a0), MathF.Sin(a0));
++                var d1 = new Vector2(MathF.Cos(a1), MathF.Sin(a1));
++                DrawColoredPolygon([center + d0 * inner[band], center + d0 * outer[band], center + d1 * outer[band], center + d1 * inner[band]], ink);
++            }
++        }
++    }
+     private void Floor()
+     {
+         Box(0, 0, 1500, 1000, "17211c");

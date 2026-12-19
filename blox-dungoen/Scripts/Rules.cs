@@ -1,4 +1,5 @@
 using Godot;
+using BloxDungoen.Assets;
 namespace BloxDungoen;
 
 public record LayoutItem(string Kind, int X, int Y);
@@ -13,6 +14,11 @@ public sealed class Block
     public int Rarity { get; set; }
     public float Cooldown { get; set; }
     public float Flash { get; set; }
+    public int Rounds { get; set; }
+    public float ReloadTimer { get; set; }
+    public int BurstLeft { get; set; }
+    public float BurstTimer { get; set; }
+    public bool TriggerArmed { get; set; }
     public ModuleDefinition Def => Definitions.Modules[Kind];
     public Block Copy() => (Block)MemberwiseClone();
 }
@@ -23,23 +29,30 @@ public sealed class RunStats
     public Dictionary<string, int> Passives = Definitions.Passives.Keys.ToDictionary(k => k, _ => 0);
     public static RunStats From(MetaProgress m) => new()
     {
-        Count = 8 + 2 * m.Tech["count"],
-        Capacity = 12 + 4 * m.Tech["capacity"],
-        Size = m.Tech["size"] > 0 ? 2 : 1,
-        Hp = 1 + .15f * m.Tech["hp"],
-        Attack = 1 + .12f * m.Tech["attack"],
-        Speed = 1 + .08f * m.Tech["speed"],
-        Luck = m.Tech["luck"],
-        Passives = Definitions.Passives.Keys.ToDictionary(k => k, k => m.Equipped.Contains(k) ? m.Passives[k] : 0)
+        Count = 8 + 2 * m.Tech.GetValueOrDefault("count"),
+        Capacity = 12 + 4 * m.Tech.GetValueOrDefault("capacity"),
+        Size = m.Tech.GetValueOrDefault("size") > 0 ? 2 : 1,
+        Hp = 1 + .15f * m.Tech.GetValueOrDefault("hp"),
+        Attack = 1 + .12f * m.Tech.GetValueOrDefault("attack"),
+        Speed = 1 + .08f * m.Tech.GetValueOrDefault("speed"),
+        Luck = m.Tech.GetValueOrDefault("luck"),
+        Passives = Definitions.Passives.Keys.ToDictionary(k => k, k => m.Equipped.Contains(k) ? m.Passives.GetValueOrDefault(k) : 0)
     };
 }
 public static class Rules
 {
     public static Block Create(string kind, RunStats s, int x = 0, int y = 0, int rarity = 0, int level = 1)
     {
-        var b = new Block { Kind = kind, X = x, Y = y, Rarity = rarity, Level = level }; b.Hp = MaxHp(b, s); return b;
+        var b = new Block { Kind = kind, X = x, Y = y, Rarity = rarity, Level = level }; b.Hp = MaxHp(b, s); b.Rounds = b.Def.Magazine; return b;
     }
-    public static List<Block> FromLayout(IEnumerable<LayoutItem> layout, RunStats s) => [Create("core", s), .. layout.Select(p => Create(p.Kind, s, p.X, p.Y))];
+    public static List<Block> FromLayout(IEnumerable<LayoutItem> layout, RunStats s)
+    {
+        var blocks = new List<Block>();
+        if (Definitions.Modules.ContainsKey("core")) blocks.Add(Create("core", s));
+        foreach (var p in layout)
+            if (Definitions.Modules.ContainsKey(p.Kind)) blocks.Add(Create(p.Kind, s, p.X, p.Y));
+        return blocks;
+    }
     public static float MaxHp(Block b, RunStats s) => MathF.Round(b.Def.Hp * s.Hp * (1 + .3f * b.Rarity) * (b.Def.Damage > 0 ? 1 : 1 + .3f * (b.Level - 1)));
     public static float Damage(Block b, RunStats s, bool low) => b.Def.Damage * s.Attack * (1 + .3f * b.Rarity) * (1 + .3f * (b.Level - 1)) * (low ? 1 + .2f * s.Passives["rage"] : 1);
     public static Vector2 Local(Block b) => new((b.X + (b.Def.Size - 1) / 2f) * Definitions.Cell, (b.Y + (b.Def.Size - 1) / 2f) * Definitions.Cell);
@@ -85,7 +98,7 @@ public static class Rules
     }
     public static bool Upgrade(Block b, RunStats s)
     {
-        if (b.Level >= 3 || b.Kind == "core") return false;
+        if (b.Level >= 3) return false;
         float ratio = b.Hp / MaxHp(b, s); b.Level++; b.Hp = MathF.Max(1, MathF.Round(MaxHp(b, s) * ratio)); return true;
     }
     public static float Turn(float angle, float target, float step)
@@ -103,4 +116,32 @@ public static class Rules
     }
     public static int Cost(int level) => 18 * (level + 1);
     public static int RepairCost(RunStats s) => (int)MathF.Ceiling(30 * (1 - .15f * s.Passives["repair"]));
+}
+
+/// <summary>能量规则：供给来自核心与能量块，需求 = 基础 10 + 重量负荷 + 引擎负荷。</summary>
+public static class Energy
+{
+    public const float BaseDemand = 10f;
+    public const float WeightDemand = .05f;
+    public const float PoolFactor = 3f;
+    public const float Regen = 3f;
+    public const float SpeedFloor = .2f, SpeedCap = 1.5f;
+
+    public static float CoreSupply(Block core) => core.Def.Supply * (1 + .35f * (core.Level - 1));
+
+    public static float Supply(IEnumerable<Block> blocks) => blocks.Sum(b =>
+        b.Def.Kind == "core" ? CoreSupply(b) :
+        b.Def.BlockType == BlockType.Energy ? b.Def.Efficiency : 0);
+
+    public static float Demand(IEnumerable<Block> blocks) => BaseDemand + blocks
+        .Where(b => b.Def.Kind != "core")
+        .Sum(b => b.Def.Weight * WeightDemand + b.Def.Demand);
+
+    public static float SpeedFactor(IEnumerable<Block> blocks)
+    {
+        float demand = Demand(blocks);
+        return demand <= 0 ? 1 : Math.Clamp(Supply(blocks) / demand, SpeedFloor, SpeedCap);
+    }
+
+    public static float ApplyDefense(float damage, float defense) => MathF.Max(0, damage - defense);
 }

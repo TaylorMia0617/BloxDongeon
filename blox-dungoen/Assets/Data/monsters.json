@@ -1,0 +1,129 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "rush",
+      "name": "突袭者",
+      "image": "",
+      "hpScale": 0.15,
+      "speed": 78,
+      "weight": 0,
+      "behavior": "rush",
+      "parts": [
+        {
+          "asset": "block:core",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "asset": "block:armor",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "asset": "block:armor",
+          "x": -1,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "shooter",
+      "name": "射手",
+      "image": "",
+      "hpScale": 0.18,
+      "speed": 60,
+      "weight": 0,
+      "behavior": "shooter",
+      "parts": [
+        {
+          "asset": "block:core",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "asset": "block:armor",
+          "x": 0,
+          "y": 1
+        },
+        {
+          "asset": "turret:gun",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "asset": "turret:gun",
+          "x": -1,
+          "y": 0
+        }
+      ]
+    },
+    {
+      "id": "heavy",
+      "name": "重装",
+      "image": "",
+      "hpScale": 0.27,
+      "speed": 38,
+      "weight": 0,
+      "behavior": "heavy",
+      "parts": [
+        {
+          "asset": "block:core",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "asset": "block:plate",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "asset": "block:armor",
+          "x": -1,
+          "y": 0
+        },
+        {
+          "asset": "turret:cannon",
+          "x": 0,
+          "y": 1
+        }
+      ]
+    },
+    {
+      "id": "boss",
+      "name": "守门者",
+      "image": "",
+      "hpScale": 2,
+      "speed": 28,
+      "weight": 0,
+      "behavior": "boss",
+      "parts": [
+        {
+          "asset": "block:core",
+          "x": 0,
+          "y": 0
+        },
+        {
+          "asset": "block:plate",
+          "x": 1,
+          "y": 0
+        },
+        {
+          "asset": "block:plate",
+          "x": -2,
+          "y": 0
+        },
+        {
+          "asset": "turret:twin",
+          "x": 0,
+          "y": -2
+        },
+        {
+          "asset": "block:armor",
+          "x": 0,
+          "y": 1
+        }
+      ]
+    }
+  ]
+}

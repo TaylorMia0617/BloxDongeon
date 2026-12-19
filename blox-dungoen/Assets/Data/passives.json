@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "siphon",
+      "name": "余烬回流",
+      "description": "每次击杀恢复核心 2 / 4 / 6 点生命",
+      "max": 3
+    },
+    {
+      "id": "rage",
+      "name": "绝境过载",
+      "description": "核心低于 35% 时，伤害 +20 / 40 / 60%",
+      "max": 3
+    },
+    {
+      "id": "salvage",
+      "name": "精密拆解",
+      "description": "废料收益 +15 / 30 / 45%",
+      "max": 3
+    },
+    {
+      "id": "repair",
+      "name": "维修专家",
+      "description": "付费维修价格降低 15 / 30 / 45%",
+      "max": 3
+    }
+  ]
+}

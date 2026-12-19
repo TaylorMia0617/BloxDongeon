@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "name": "边缘哨站",
+      "kind": "battle",
+      "description": "废弃防线仍有巡逻者。"
+    },
+    {
+      "name": "输送走廊",
+      "kind": "battle",
+      "description": "选择你的补给路线。"
+    },
+    {
+      "name": "熔渣庭院",
+      "kind": "battle",
+      "description": "穿过旧世界的残骸。"
+    },
+    {
+      "name": "流浪工坊",
+      "kind": "workshop",
+      "description": "停下引擎，重新组装。"
+    },
+    {
+      "name": "铸铁阵地",
+      "kind": "battle",
+      "description": "重装守卫正在集结。"
+    },
+    {
+      "name": "反应大厅",
+      "kind": "battle",
+      "description": "堡垒深处传来轰鸣。"
+    },
+    {
+      "name": "档案维修站",
+      "kind": "research",
+      "description": "让这次发现留给下一次远征。"
+    },
+    {
+      "name": "守门者",
+      "kind": "boss",
+      "description": "摧毁失控的战争机器。"
+    }
+  ]
+}
